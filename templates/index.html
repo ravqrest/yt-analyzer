@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Analiz Aracı</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* Animated Background */
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #e1e1e1;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: #0a0a1a;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb:nth-child(1) {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, #e94560, transparent);
+            top: -10%; left: -10%;
+            animation-delay: 0s;
+            animation-duration: 25s;
+        }
+        .orb:nth-child(2) {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, #533483, transparent);
+            top: 50%; right: -10%;
+            animation-delay: -5s;
+            animation-duration: 20s;
+        }
+        .orb:nth-child(3) {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, #0f3460, transparent);
+            bottom: -10%; left: 30%;
+            animation-delay: -10s;
+            animation-duration: 22s;
+        }
+        .orb:nth-child(4) {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, #e94560, transparent);
+            top: 30%; left: 50%;
+            animation-delay: -7s;
+            animation-duration: 18s;
+            opacity: 0.15;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(100px, -80px) scale(1.1); }
+            50% { transform: translate(-60px, 120px) scale(0.9); }
+            75% { transform: translate(80px, 60px) scale(1.05); }
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(233, 69, 96, 0.4);
+            border-radius: 50%;
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(15, 15, 35, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo i {
+            font-size: 28px;
+            color: #e94560;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #e94560, #ff6b6b, #533483);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 200% center; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        /* Search Section */
+        .search-section {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+        .search-section h2 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, #ccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .search-section p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .search-wrapper {
+            display: flex;
+            gap: 10px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .search-input {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 16px;
+            border: 2px solid rgba(233,69,96,0.2);
+            background: rgba(15,15,35,0.8);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #e94560;
+            box-shadow: 0 0 30px rgba(233,69,96,0.15);
+        }
+        .search-input::placeholder { color: #555; }
+        .search-btn {
+            padding: 16px 32px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #e94560, #533483);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(233,69,96,0.4);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.03);
+            padding: 4px;
+            border-radius: 14px;
+            width: fit-content;
+        }
+        .tab {
+            padding: 10px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab:hover { color: #ccc; }
+        .tab.active {
+            background: linear-gradient(135deg, #e94560, #533483);
+            color: #fff;
+        }
+
+        /* Tab Content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Cards */
+        .card {
+            background: rgba(15, 15, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .card:hover {
+            border-color: rgba(233,69,96,0.2);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title i { color: #e94560; }
+
+        /* Video Header */
+        .video-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+        .video-thumb {
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+        .video-thumb img {
+            width: 100%;
+            border-radius: 16px;
+        }
+        .video-thumb .duration-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.85);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .video-meta h2 {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+        .video-meta .channel-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .channel-row img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #e94560;
+        }
+        .channel-row .channel-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .channel-row .channel-subs {
+            font-size: 12px;
+            color: #888;
+        }
+        .video-meta .meta-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .meta-tag {
+            background: rgba(233,69,96,0.1);
+            color: #e94560;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .stat-box:hover {
+            background: rgba(233,69,96,0.05);
+            border-color: rgba(233,69,96,0.2);
+            transform: translateY(-3px);
+        }
+        .stat-box .icon { font-size: 20px; margin-bottom: 6px; }
+        .stat-box .value {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-box .label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Charts */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-box {
+            height: 280px;
+        }
+
+        /* Comments */
+        .comment-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .comment-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: #fff;
+            font-size: 13px;
+        }
+        .comment-search:focus { outline: none; border-color: #e94560; }
+        .filter-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: #ccc;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(233,69,96,0.15);
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.02);
+            transition: all 0.3s;
+        }
+        .comment-item:hover {
+            background: rgba(255,255,255,0.04);
+        }
+        .comment-item img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .comment-body { flex: 1; }
+        .comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .comment-text {
+            font-size: 13px;
+            color: #bbb;
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+        .comment-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: #666;
+        }
+        .comment-meta span { display: flex; align-items: center; gap: 4px; }
+
+        /* Word Cloud */
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 20px;
+        }
+        .word-item {
+            padding: 6px 16px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: default;
+        }
+        .word-item:hover { transform: scale(1.1); }
+
+        /* Transcript */
+        .transcript-box {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #ccc;
+        }
+        .transcript-box::-webkit-scrollbar { width: 6px; }
+        .transcript-box::-webkit-scrollbar-thumb { background: #e94560; border-radius: 3px; }
+        .transcript-line {
+            display: flex;
+            gap: 12px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .transcript-time {
+            color: #e94560;
+            font-weight: 600;
+            font-size: 12px;
+            min-width: 60px;
+            flex-shrink: 0;
+        }
+
+        /* Description */
+        .description-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 14px;
+            padding: 20px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #aaa;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Loading & Empty */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .loading i { font-size: 40px; color: #e94560; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading p { margin-top: 12px; color: #666; }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+        .empty-state i { font-size: 60px; color: #222; margin-bottom: 15px; }
+        .empty-state h3 { color: #444; font-size: 18px; margin-bottom: 8px; }
+        .empty-state p { color: #333; font-size: 13px; }
+
+        /* Results area hidden initially */
+        #resultsArea { display: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .video-header { grid-template-columns: 1fr; }
+            .charts-row { grid-template-columns: 1fr; }
+            .search-wrapper { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-animation">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<div class="header">
+    <div class="logo">
+        <i class="fab fa-youtube"></i>
+        <h1>YT Analyzer</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="search-section">
+        <h2>YouTube Video Analiz Aracı</h2>
+        <p>Video URL veya ID yapıştır, detaylı analiz, yorum tarama ve transcript al</p>
+        <div class="search-wrapper">
+            <input type="text" class="search-input" id="videoInput" placeholder="https://youtube.com/watch?v=... veya video ID yapıştır" onkeypress="if(event.key==='Enter') analyzeVideo()">
+            <button class="search-btn" onclick="analyzeVideo()">
+                <i class="fas fa-microscope"></i> Analiz Et
+            </button>
+        </div>
+    </div>
+
+    <div id="loadingArea" style="display:none;">
+        <div class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Video analiz ediliyor...</p>
+        </div>
+    </div>
+
+    <div id="resultsArea">
+        <!-- Video Header -->
+        <div class="card" id="videoHeaderCard"></div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('overview', this)">
+                <i class="fas fa-chart-pie"></i> Genel Bakış
+            </button>
+            <button class="tab" onclick="switchTab('comments', this)">
+                <i class="fas fa-comments"></i> Yorumlar
+            </button>
+            <button class="tab" onclick="switchTab('transcript', this)">
+                <i class="fas fa-closed-captioning"></i> Transcript
+            </button>
+            <button class="tab" onclick="switchTab('description', this)">
+                <i class="fas fa-info-circle"></i> Açıklama
+            </button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="tab-overview">
+            <div class="charts-row">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-bar"></i> Metrik Karşılaştırma</div>
+                    <div class="chart-box"><canvas id="metricsChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-radar"></i> Video Performans Radarı</div>
+                    <div class="chart-box"><canvas id="radarChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-percentage"></i> Etkileşim Dağılımı</div>
+                    <div class="chart-box"><canvas id="engagementPie"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-info-circle"></i> Video Bilgileri</div>
+                    <div id="videoInfoBox" style="font-size:13px;color:#aaa;line-height:2;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments Tab -->
+        <div class="tab-content" id="tab-comments">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-search"></i> Yorum Ara</div>
+                <div class="comment-filters">
+                    <input type="text" class="comment-search" id="commentSearchInput" placeholder="Yorumlarda ara...">
+                    <button class="filter-btn" onclick="searchInComments()"><i class="fas fa-search"></i> Ara</button>
+                    <button class="filter-btn" onclick="loadComments('relevance')">En İlgili</button>
+                    <button class="filter-btn" onclick="loadComments('time')">En Yeni</button>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-cloud"></i> En Çok Geçen Kelimeler</div>
+                    <div id="wordCloud" class="word-cloud"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-bar"></i> Kelime Frekansı</div>
+                    <div class="chart-box"><canvas id="wordChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-trophy"></i> En Beğenilen Yorumlar</div>
+                <div id="topComments"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-comments"></i> Tüm Yorumlar <span id="commentCount" style="color:#666;font-weight:400;font-size:13px;margin-left:8px;"></span></div>
+                <div id="allComments"></div>
+            </div>
+
+            <div class="card" id="searchResultsCard" style="display:none;">
+                <div class="card-title"><i class="fas fa-search"></i> Arama Sonuçları <span id="searchCount" style="color:#666;font-weight:400;font-size:13px;margin-left:8px;"></span></div>
+                <div id="searchResults"></div>
+            </div>
+        </div>
+
+        <!-- Transcript Tab -->
+        <div class="tab-content" id="tab-transcript">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-closed-captioning"></i> Video Altyazısı (Transcript)</div>
+                <div style="display:flex;gap:8px;margin-bottom:15px;">
+                    <button class="filter-btn active" onclick="loadTranscript('tr')">🇹🇷 Türkçe</button>
+                    <button class="filter-btn" onclick="loadTranscript('en')">🇬🇧 English</button>
+                    <button class="filter-btn" onclick="copyTranscript()"><i class="fas fa-copy"></i> Kopyala</button>
+                </div>
+                <div id="transcriptStats" style="font-size:12px;color:#666;margin-bottom:10px;"></div>
+                <div id="transcriptContent" class="transcript-box">
+                    <div class="loading"><i class="fas fa-spinner"></i><p>Altyazı yükleniyor...</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description Tab -->
+        <div class="tab-content" id="tab-description">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-info-circle"></i> Video Açıklaması</div>
+                <div id="descriptionContent" class="description-box"></div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i class="fas fa-tags"></i> Etiketler</div>
+                <div id="tagsContent" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentVideoId = '';
+let currentVideoData = null;
+let currentComments = null;
+let transcriptText = '';
+let charts = {};
+
+function formatNum(n) {
+    if (n >= 1e9) return (n/1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+    return n.toLocaleString('tr-TR');
+}
+
+function timeAgo(dateStr) {
+    const d = new Date(dateStr);
+    const now = new Date();
+    const diff = (now - d) / 1000;
+    if (diff < 3600) return Math.floor(diff/60) + ' dk önce';
+    if (diff < 86400) return Math.floor(diff/3600) + ' saat önce';
+    if (diff < 2592000) return Math.floor(diff/86400) + ' gün önce';
+    if (diff < 31536000) return Math.floor(diff/2592000) + ' ay önce';
+    return Math.floor(diff/31536000) + ' yıl önce';
+}
+
+function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+
+    if (tab === 'comments' && !currentComments) loadComments('relevance');
+    if (tab === 'transcript') loadTranscript('tr');
+}
+
+async function analyzeVideo() {
+    const url = document.getElementById('videoInput').value.trim();
+    if (!url) return;
+
+    document.getElementById('loadingArea').style.display = 'block';
+    document.getElementById('resultsArea').style.display = 'none';
+
+    try {
+        const resp = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({url})
+        });
+        const data = await resp.json();
+
+        if (data.error) {
+            alert('Hata: ' + data.error);
+            document.getElementById('loadingArea').style.display = 'none';
+            return;
+        }
+
+        currentVideoData = data;
+        currentVideoId = data.id;
+        currentComments = null;
+        renderVideoHeader(data);
+        renderStats(data);
+        renderCharts(data);
+        renderDescription(data);
+
+        document.getElementById('loadingArea').style.display = 'none';
+        document.getElementById('resultsArea').style.display = 'block';
+
+        // Reset tabs
+        document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+        document.querySelectorAll('.tab-content').forEach((t, i) => t.classList.toggle('active', i === 0));
+
+    } catch(e) {
+        alert('Bağlantı hatası: ' + e.message);
+        document.getElementById('loadingArea').style.display = 'none';
+    }
+}
+
+function renderVideoHeader(v) {
+    const ch = v.channelInfo || {};
+    document.getElementById('videoHeaderCard').innerHTML = `
+        <div class="video-header">
+            <div class="video-thumb">
+                <img src="${v.thumbnail}" alt="${v.title}">
+                <div class="duration-badge">${v.duration}</div>
+            </div>
+            <div class="video-meta">
+                <h2>${v.title}</h2>
+                <div class="channel-row">
+                    <img src="${ch.thumbnail || ''}" alt="${ch.name || v.channel}">
+                    <div>
+                        <div class="channel-name">${ch.name || v.channel}</div>
+                        <div class="channel-subs">${formatNum(ch.subscribers || 0)} abone · ${formatNum(ch.videoCount || 0)} video</div>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#666;">
+                    <i class="fas fa-calendar"></i> ${v.publishedFormatted} · ${v.daysSince} gün önce
+                    &nbsp;&nbsp;<i class="fas fa-globe"></i> ${v.language}
+                    &nbsp;&nbsp;<i class="fas fa-hd-video"></i> ${v.definition}
+                </div>
+                <div class="meta-tags" style="margin-top:10px;">
+                    ${(v.tags || []).slice(0,8).map(t => `<span class="meta-tag">#${t}</span>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderStats(v) {
+    document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-box"><div class="icon">👁️</div><div class="value">${formatNum(v.viewCount)}</div><div class="label">İzlenme</div></div>
+        <div class="stat-box"><div class="icon">❤️</div><div class="value">${formatNum(v.likeCount)}</div><div class="label">Beğeni</div></div>
+        <div class="stat-box"><div class="icon">💬</div><div class="value">${formatNum(v.commentCount)}</div><div class="label">Yorum</div></div>
+        <div class="stat-box"><div class="icon">📊</div><div class="value">${v.engagement}%</div><div class="label">Etkileşim</div></div>
+        <div class="stat-box"><div class="icon">📅</div><div class="value">${formatNum(v.viewsPerDay)}</div><div class="label">Günlük İzlenme</div></div>
+        <div class="stat-box"><div class="icon">👍</div><div class="value">${v.likeRatio}%</div><div class="label">Beğeni Oranı</div></div>
+    `;
+}
+
+function renderCharts(v) {
+    // Metrics bar chart
+    if (charts.metrics) charts.metrics.destroy();
+    charts.metrics = new Chart(document.getElementById('metricsChart'), {
+        type: 'bar',
+        data: {
+            labels: ['İzlenme', 'Beğeni', 'Yorum', 'Günlük İzlenme'],
+            datasets: [{
+                data: [v.viewCount, v.likeCount, v.commentCount, v.viewsPerDay],
+                backgroundColor: ['rgba(233,69,96,0.5)', 'rgba(83,52,131,0.5)', 'rgba(112,161,255,0.5)', 'rgba(126,189,159,0.5)'],
+                borderColor: ['#e94560', '#533483', '#70a1ff', '#7bed9f'],
+                borderWidth: 2,
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => formatNum(ctx.raw) } } },
+            scales: {
+                y: { ticks: { color: '#555', callback: v => formatNum(v) }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                x: { ticks: { color: '#888' }, grid: { display: false } }
+            }
+        }
+    });
+
+    // Radar
+    if (charts.radar) charts.radar.destroy();
+    charts.radar = new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+            labels: ['İzlenme', 'Beğeni', 'Yorum', 'Etkileşim', 'Hız'],
+            datasets: [{
+                data: [
+                    Math.min(v.viewCount / 1e6, 100),
+                    Math.min(v.likeCount / 1e4, 100),
+                    Math.min(v.commentCount / 1e3, 100),
+                    Math.min(v.engagement * 10, 100),
+                    Math.min(v.viewsPerDay / 1e4, 100)
+                ],
+                backgroundColor: 'rgba(233,69,96,0.15)',
+                borderColor: '#e94560',
+                pointBackgroundColor: '#e94560',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { r: { ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.05)' }, pointLabels: { color: '#888', font: { size: 11, weight: 600 } } } }
+        }
+    });
+
+    // Engagement pie
+    if (charts.pie) charts.pie.destroy();
+    charts.pie = new Chart(document.getElementById('engagementPie'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Beğeni', 'Yorum', 'Sadece İzleme'],
+            datasets: [{
+                data: [v.likeCount, v.commentCount, Math.max(v.viewCount - v.likeCount - v.commentCount, 0)],
+                backgroundColor: ['rgba(233,69,96,0.7)', 'rgba(83,52,131,0.7)', 'rgba(50,50,80,0.5)'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#888', padding: 15, font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => ctx.label + ': ' + formatNum(ctx.raw) + ' (' + ((ctx.raw/v.viewCount)*100).toFixed(2) + '%)' } }
+            }
+        }
+    });
+
+    // Video info
+    const ch = v.channelInfo || {};
+    document.getElementById('videoInfoBox').innerHTML = `
+        <div><i class="fas fa-clock" style="color:#e94560;width:20px;"></i> Süre: <strong>${v.duration}</strong></div>
+        <div><i class="fas fa-calendar" style="color:#e94560;width:20px;"></i> Yayın: <strong>${v.publishedFormatted}</strong></div>
+        <div><i class="fas fa-eye" style="color:#e94560;width:20px;"></i> Günlük Ort: <strong>${formatNum(v.viewsPerDay)} izlenme/gün</strong></div>
+        <div><i class="fas fa-thumbs-up" style="color:#e94560;width:20px;"></i> Her ${Math.round(1/v.likesPerView)} izlenmede 1 beğeni</div>
+        <div><i class="fas fa-user" style="color:#e94560;width:20px;"></i> Kanal: <strong>${formatNum(ch.subscribers || 0)} abone</strong></div>
+        <div><i class="fas fa-video" style="color:#e94560;width:20px;"></i> Toplam: <strong>${formatNum(ch.videoCount || 0)} video</strong></div>
+    `;
+}
+
+async function loadComments(sort) {
+    const container = document.getElementById('allComments');
+    container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i><p>Yorumlar yükleniyor...</p></div>';
+
+    try {
+        const resp = await fetch('/api/comments', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({url: currentVideoId, sort, limit: 100})
+        });
+        const data = await resp.json();
+
+        if (data.error) {
+            container.innerHTML = `<p style="color:#e94560;">Hata: ${data.error}</p>`;
+            return;
+        }
+
+        currentComments = data;
+        document.getElementById('commentCount').textContent = `(${data.total} yorum yüklendi)`;
+
+        // Render top comments
+        renderComments(data.topLiked, 'topComments');
+        renderComments(data.comments, 'allComments');
+        renderWordCloud(data.wordFrequency);
+        renderWordChart(data.wordFrequency);
+
+    } catch(e) {
+        container.innerHTML = `<p style="color:#e94560;">Yorum yükleme hatası</p>`;
+    }
+}
+
+function renderComments(comments, containerId) {
+    document.getElementById(containerId).innerHTML = comments.map(c => `
+        <div class="comment-item">
+            <img src="${c.authorImage || 'https://via.placeholder.com/36'}" alt="">
+            <div class="comment-body">
+                <div class="comment-author">${c.author}</div>
+                <div class="comment-text">${c.text}</div>
+                <div class="comment-meta">
+                    <span><i class="fas fa-thumbs-up"></i> ${c.likeCount}</span>
+                    <span><i class="fas fa-reply"></i> ${c.replyCount} yanıt</span>
+                    <span><i class="fas fa-clock"></i> ${timeAgo(c.publishedAt)}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderWordCloud(words) {
+    const max = words[0]?.count || 1;
+    const colors = ['#e94560', '#ff6b6b', '#533483', '#70a1ff', '#7bed9f', '#ffa502', '#eccc68', '#5352ed'];
+    document.getElementById('wordCloud').innerHTML = words.slice(0, 20).map((w, i) => {
+        const size = 12 + (w.count / max) * 24;
+        const color = colors[i % colors.length];
+        return `<span class="word-item" style="font-size:${size}px;color:${color};background:${color}15;border:1px solid ${color}30;">${w.word} (${w.count})</span>`;
+    }).join('');
+}
+
+function renderWordChart(words) {
+    if (charts.words) charts.words.destroy();
+    const top15 = words.slice(0, 15);
+    charts.words = new Chart(document.getElementById('wordChart'), {
+        type: 'bar',
+        data: {
+            labels: top15.map(w => w.word),
+            datasets: [{
+                data: top15.map(w => w.count),
+                backgroundColor: 'rgba(233,69,96,0.4)',
+                borderColor: '#e94560',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#555' }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                y: { ticks: { color: '#888', font: { size: 11 } }, grid: { display: false } }
+            }
+        }
+    });
+}
+
+async function searchInComments() {
+    const query = document.getElementById('commentSearchInput').value.trim();
+    if (!query) return;
+
+    const card = document.getElementById('searchResultsCard');
+    card.style.display = 'block';
+    const container = document.getElementById('searchResults');
+    container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i></div>';
+
+    try {
+        const resp = await fetch('/api/comments/search', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({url: currentVideoId, query})
+        });
+        const data = await resp.json();
+
+        document.getElementById('searchCount').textContent = `"${query}" için ${data.found} sonuç`;
+
+        if (data.found === 0) {
+            container.innerHTML = '<p style="color:#666;text-align:center;padding:20px;">Sonuç bulunamadı</p>';
+        } else {
+            renderComments(data.comments, 'searchResults');
+        }
+    } catch(e) {
+        container.innerHTML = '<p style="color:#e94560;">Arama hatası</p>';
+    }
+}
+
+async function loadTranscript(lang) {
+    const container = document.getElementById('transcriptContent');
+    container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i><p>Altyazı yükleniyor...</p></div>';
+
+    try {
+        const resp = await fetch('/api/transcript', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({url: currentVideoId, lang})
+        });
+        const data = await resp.json();
+
+        if (data.error && !data.transcript?.length) {
+            container.innerHTML = `<p style="color:#888;text-align:center;padding:30px;">${data.error}</p>`;
+            document.getElementById('transcriptStats').textContent = '';
+            return;
+        }
+
+        transcriptText = data.fullText;
+        document.getElementById('transcriptStats').textContent = 
+            `${data.wordCount} kelime · ${formatTime(data.duration)} süre`;
+
+        container.innerHTML = data.transcript.map(t => `
+            <div class="transcript-line">
+                <span class="transcript-time">${formatTime(t.start)}</span>
+                <span>${t.text}</span>
+            </div>
+        `).join('');
+
+    } catch(e) {
+        container.innerHTML = '<p style="color:#e94560;">Transcript yükleme hatası</p>';
+    }
+}
+
+function copyTranscript() {
+    if (transcriptText) {
+        navigator.clipboard.writeText(transcriptText);
+        alert('Transcript kopyalandı!');
+    }
+}
+
+function renderDescription(v) {
+    document.getElementById('descriptionContent').textContent = v.description || 'Açıklama yok.';
+    document.getElementById('tagsContent').innerHTML = (v.tags || []).map(t => 
+        `<span class="meta-tag">#${t}</span>`
+    ).join('');
+}
+
+// Create particles
+function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (5 + Math.random() * 15) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.width = (2 + Math.random() * 3) + 'px';
+        p.style.height = p.style.width;
+        container.appendChild(p);
+    }
+}
+createParticles();
+</script>
+</body>
+</html>
